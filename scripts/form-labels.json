@@ -1,0 +1,20 @@
+{
+ "en": {
+  "next": "Next", "back": "Back", "review": "Check and send", "send": "Send to Claude", "saved": "Saved",
+  "lost": "Not connected. Your answers are still here: copy them into the chat.", "copy": "Copy my answers", "copied": "Copied",
+  "you": "You choose", "note": "Add a note", "skip": "If you skip this:", "end": "All your answers",
+  "left": "{n} without an answer. That is fine, the defaults hold.", "all": "Everything has an answer.", "extra": "Anything else? (optional)",
+  "none": "No answer", "sent": "Sent", "sentp": "Claude is reading it now. You can go back to the chat.", "yes": "Yes", "no": "No",
+  "drop": "Drop files here, paste a screenshot, or click to choose", "remove": "Remove", "keys": "Number keys pick, Enter goes on",
+  "up": "Move up", "down": "Move down", "big": "That file is over 40 MB.", "q": "Question {i} of {n}"
+ },
+ "tr": {
+  "next": "Devam", "back": "Geri", "review": "Bak ve gönder", "send": "Claude'a gönder", "saved": "Kaydedildi",
+  "lost": "Bağlantı yok. Cevapların burada duruyor: kopyalayıp sohbete yapıştır.", "copy": "Cevaplarımı kopyala", "copied": "Kopyalandı",
+  "you": "Sen seç", "note": "Not ekle", "skip": "Boş geçersen:", "end": "Bütün cevapların",
+  "left": "{n} soru boş. Sorun değil, varsayılanlar geçerli.", "all": "Hepsi cevaplı.", "extra": "Eklemek istediğin bir şey? (isteğe bağlı)",
+  "none": "Cevap yok", "sent": "Gönderildi", "sentp": "Claude şimdi okuyor. Sohbete dönebilirsin.", "yes": "Evet", "no": "Hayır",
+  "drop": "Dosyayı buraya bırak, ekran görüntüsü yapıştır ya da tıkla", "remove": "Kaldır", "keys": "Rakamlar seçer, Enter devam eder",
+  "up": "Yukarı", "down": "Aşağı", "big": "Dosya 40 MB'tan büyük.", "q": "Soru {i} / {n}"
+ }
+}

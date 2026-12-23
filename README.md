@@ -4,6 +4,7 @@ A Claude Code plugin that lets Claude use your [cmux](https://cmux.com) screen. 
 
 - **Side pane.** Claude opens the file, page, artifact, image or spreadsheet that the current step needs, in one pane next to the chat, and clears it away when the subject changes. It never closes a tab that it did not open.
 - **Forks and new chats in their own pane.** `/fork` gets a pane by itself. Ask for "a new chat for the tests" and Claude opens one beside this chat, with a prompt that holds what it needs.
+- **Questions in bites.** When Claude has three or more questions, it opens a form beside the chat instead of a list in it: one question at a time, number keys to answer, "You choose" when you don't care. Press Send and Claude carries on. The form is in the language you write in. The skill is called `lokma`, Turkish for a bite.
 - **One page with all sessions.** A pinned workspace, "Sessions", lists every running Claude chat: who waits for you, where the work stands, what it made. Click a chat to go there. Off until you ask for it.
 - **Reminders.** "Remind me at 14:30 to call the bank" becomes a cmux notification.
 
@@ -43,6 +44,7 @@ Just ask. Some examples:
 | "Make it bigger", "clean up my screen" | The pane grows, or the tabs that Claude opened close |
 | `/fork try it with SQLite` | The fork opens in its own pane |
 | "Open a new chat for the docs" | A fresh chat with its own prompt, next to this one |
+| "Ask me what you need to know" | A short form opens beside the chat, and Claude goes on when you send it |
 | "Show my sessions" | The sessions page is made and opened |
 | "What did the other chat say?" | Claude reads the last turns of that chat |
 | "Remind me tomorrow at 9 to check the deploy" | A cmux notification at that time |
@@ -52,7 +54,7 @@ Claude also shows things without being asked, for example a document it has just
 
 ## What it reads, writes and runs
 
-The plugin sends nothing over the network. Pages that Claude shows are loaded by cmux's own browser. What Claude reads with the plugin becomes part of that chat, like any other file it reads.
+The plugin sends nothing over the network. A form is a page that a script on your Mac serves to your Mac only (`127.0.0.1`, with a secret in the address), until you send it. Pages that Claude shows are loaded by cmux's own browser. What Claude reads with the plugin becomes part of that chat, like any other file it reads.
 
 **Reads**
 
@@ -62,7 +64,7 @@ The plugin sends nothing over the network. Pages that Claude shows are loaded by
 
 **Writes**
 
-- `~/.local/state/cmux-screen/`: which tabs it opened, your reminders, and, while the sessions page is on, a log with a line per event in each chat. Only your user can open this folder.
+- `~/.local/state/cmux-screen/`: which tabs it opened, your reminders, the forms with your answers and the files you dropped in them, and, while the sessions page is on, a log with a line per event in each chat. Nothing in it is deleted by itself. Only your user can open this folder.
 - `~/.config/cmux/sidebars/claude-sessions.js`: the sessions page, with short pieces of your chats in it. Don't share or commit this file.
 
 **Runs**
@@ -84,7 +86,7 @@ If you set `CLAUDE_CONFIG_DIR`, the plugin reads that folder instead of `~/.clau
    claude plugin marketplace remove cmux-screen
    ```
 
-3. Remove what it kept. This deletes your open reminders too:
+3. Remove what it kept. This deletes your open reminders and the forms with your answers too:
 
    ```sh
    rm -r ~/.local/state/cmux-screen
