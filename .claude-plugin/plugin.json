@@ -1,0 +1,11 @@
+{
+  "name": "cmux-screen",
+  "version": "0.1.0",
+  "description": "Claude uses the cmux screen: files and pages beside the chat, /fork and new chats in their own pane, one page with all sessions, and reminders. macOS with cmux only.",
+  "author": { "name": "yasinkaanacar" },
+  "homepage": "https://github.com/yasinkaanacar/cmux-screen",
+  "repository": "https://github.com/yasinkaanacar/cmux-screen",
+  "license": "MIT",
+  "icon": "./.claude-plugin/icon.png",
+  "keywords": ["cmux", "terminal", "panes", "sessions", "reminders", "macos"]
+}

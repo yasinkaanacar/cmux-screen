@@ -1,0 +1,12 @@
+{
+  "name": "cmux-screen",
+  "description": "The cmux-screen plugin: Claude Code uses the cmux screen.",
+  "owner": { "name": "yasinkaanacar" },
+  "plugins": [
+    {
+      "name": "cmux-screen",
+      "source": "./",
+      "description": "Files and pages beside the chat, forks and new chats in their own pane, one page with all sessions, and reminders. macOS with cmux only."
+    }
+  ]
+}
