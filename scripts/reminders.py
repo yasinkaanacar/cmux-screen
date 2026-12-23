@@ -16,6 +16,7 @@ from pathlib import Path
 ROOT = Path(os.environ.get("CMUXSCREEN_STATE") or Path.home() / ".local/state/cmux-screen")  # everything this plugin remembers
 DIR = ROOT / "reminders"
 REMINDERS, OFF, LOCK, PID, LOG = (DIR / n for n in ("reminders.json", "off", "watch.lock", "watch.pid", "log.txt"))
+told = set()  # what macOS had to say because cmux would not
 
 
 def read():
@@ -43,8 +44,11 @@ def log(msg):
 
 
 def cmux(*args):
+    """As nobody in particular: the chat that started the helper may be closed long before the helper ends,
+    and cmux would still answer for that chat's workspace."""
+    env = {k: v for k, v in os.environ.items() if k not in ("CMUX_WORKSPACE_ID", "CMUX_TAB_ID", "CMUX_SURFACE_ID", "CMUX_PANEL_ID")}
     try:
-        return subprocess.run(["cmux", *args], capture_output=True, text=True, timeout=20, env={**os.environ, "CMUX_QUIET": "1"})
+        return subprocess.run(["cmux", *args], capture_output=True, text=True, timeout=20, env={**env, "CMUX_QUIET": "1"})
     except (OSError, subprocess.TimeoutExpired) as e:
         return subprocess.CompletedProcess(args, 1, "", str(e))
 
@@ -53,6 +57,10 @@ def notify(title, body):
     here = re.search(r"workspace:\d+|[0-9A-F-]{36}", cmux("current-workspace").stdout)
     r = cmux("notify", "--title", title, "--body", body, *(["--workspace", here[0]] if here else []))
     log(f"notify {'ok' if r.returncode == 0 else 'FAILED ' + r.stderr.strip()}: {title}")
+    if r.returncode and title not in told:  # once by way of macOS, which may have it muted: so the reminder stays open
+        told.add(title)
+        subprocess.run(["osascript", "-e", "on run a", "-e", "display notification (item 2 of a) with title (item 1 of a)", "-e", "end run", title, body],
+                       capture_output=True, timeout=20)
     return r.returncode == 0
 
 
@@ -73,8 +81,14 @@ def when(text):
     return at
 
 
+def due(r):
+    """The helper looks every 20 seconds, so after five minutes something is wrong or cmux was closed."""
+    late = (datetime.now() - datetime.fromisoformat(r["at"])).total_seconds() > 300
+    return r["at"].replace("T", " ") + (" OVERDUE, it did not ring" if late else "")
+
+
 def line(r):
-    return f"[{r['id']}] {r['at'].replace('T', ' ')}  {r['text']}"
+    return f"[{r['id']}] {due(r)}  {r['text']}"
 
 
 def fire():
@@ -158,7 +172,7 @@ def main(a):
         if os.environ.get("CMUX_WORKSPACE_ID") and open_ones and not OFF.exists():
             start()
             if not os.environ.get("CLAUDE_CODE_ENTRYPOINT", "").startswith("sdk"):  # a script's run has no use for them
-                print("The user's open reminders (cmux-screen plugin): " + "; ".join(f"{r['at'].replace('T', ' ')} {r['text']}" for r in open_ones[:5]))
+                print("The user's open reminders (cmux-screen plugin): " + "; ".join(f"{due(r)} {r['text']}" for r in open_ones[:5]))
     elif a == ["stop"]:
         OFF.touch()
         if running() and PID.exists():

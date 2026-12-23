@@ -7,6 +7,19 @@ tmp = Path(tempfile.mkdtemp())
 os.environ["CMUXSCREEN_STATE"] = str(tmp / "state")
 os.environ.pop("CMUX_SOCKET_CAPABILITY", None)  # so nothing here starts the real helper
 sys.dont_write_bytecode = True
+
+# stand-ins on the PATH: cmux answers for the caller's workspace, as the real one does, and that workspace is closed
+(tmp / "bin").mkdir()
+(tmp / "bin/cmux").write_text('''#!/bin/sh
+echo "$@" >> "$CALLS"
+if [ -e "$CALLS.broken" ]; then exit 1; fi
+if [ "$1" = current-workspace ]; then echo "workspace:${CMUX_WORKSPACE_ID:-1}"; fi
+case "$*" in *workspace:9*) echo "Error: Workspace ref not found" >&2; exit 1;; esac
+''')
+(tmp / "bin/osascript").write_text('#!/bin/sh\necho "macOS $*" >> "$CALLS"\n')
+for f in (tmp / "bin").iterdir():
+    f.chmod(0o755)
+os.environ.update(PATH=f"{tmp / 'bin'}:{os.environ['PATH']}", CALLS=str(tmp / "calls"), CMUX_WORKSPACE_ID="9")
 sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
 import reminders
 
@@ -41,6 +54,16 @@ assert "Call the bank" in cli("session-start", CMUX_WORKSPACE_ID="w", CLAUDE_COD
 assert cli("session-start", CMUX_WORKSPACE_ID="w", CLAUDE_CODE_ENTRYPOINT="sdk-cli") == ""
 assert cli("session-start", CMUX_WORKSPACE_ID="") == ""
 
+# the chat that started the helper is closed: the reminder goes to the workspace that is open now
+assert reminders.notify("Call the bank", "Reminder")
+assert "--workspace workspace:1" in (tmp / "calls").read_text()
+
+# cmux takes nothing at all: macOS says it once, and the reminder stays open
+(tmp / "calls.broken").touch()
+assert not reminders.notify("Broken", "Reminder") and not reminders.notify("Broken", "Reminder")
+assert (tmp / "calls").read_text().count("macOS") == 1
+(tmp / "calls.broken").unlink()
+
 # ringing
 rung, works = [], True
 
@@ -58,7 +81,8 @@ with reminders.change() as items:
     items.append({"id": 9, "at": (now - timedelta(hours=1)).isoformat(timespec="minutes"), "text": "Overdue"})
 works = False
 reminders.fire()
-assert rung == ["Overdue"] and "Overdue" in cli("list")  # cmux did not take it: it stays
+assert rung == ["Overdue"] and "OVERDUE, it did not ring" in cli("list")  # cmux did not take it: it stays, and a new chat hears it
+assert "OVERDUE" in cli("session-start", CMUX_WORKSPACE_ID="w", CLAUDE_CODE_ENTRYPOINT="cli")
 works = True
 reminders.fire()
 reminders.fire()
