@@ -31,8 +31,6 @@ Answer `y` to add the marketplace, then choose a scope. Or from a shell:
 claude plugin install cmux-screen --marketplace yasinkaanacar/cmux-screen
 ```
 
-While the repository is private, you need read access to it and a GitHub login that git can use (`gh auth login`, then `gh auth setup-git`).
-
 Start a new chat inside cmux afterwards. Chats that were already open don't have the plugin yet.
 
 ## Use
